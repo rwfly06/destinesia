@@ -1,0 +1,115 @@
+[
+  {
+    "name": { "id": "Pantai Kelingking", "en": "Kelingking Beach" },
+    "slug": "kelingking-beach-nusa-penida",
+    "category": "pantai",
+    "province": "bali",
+    "regency": "Kabupaten Klungkung",
+    "district": "Nusa Penida",
+    "address": "Desa Bunga Mekar, Kec. Nusa Penida, Kab. Klungkung, Bali",
+    "postalCode": "80771",
+    "lat": -8.7503,
+    "lng": 115.472,
+    "shortDescription": {
+      "id": "Tebing ikonik berbentuk T-Rex dengan laguna pasir putih di Nusa Penida.",
+      "en": "Iconic T-Rex shaped cliff with a white sand lagoon in Nusa Penida."
+    },
+    "description": {
+      "id": "Pantai Kelingking adalah destinasi paling ikonik di Nusa Penida. Dari puncak tebing setinggi sekitar 200 meter, pengunjung disuguhi panorama tebing hijau menjorok ke laut yang menyerupai kepala T-Rex, dikelilingi air laut biru kehijauan. Bagi yang kuat menuruni anak tangga curam, pantai pasir putih di bawah tebing menawarkan suasana laguna yang masih alami.",
+      "en": "Kelingking Beach is the most iconic destination in Nusa Penida. From the top of a cliff about 200 meters high, visitors are treated to a panorama of a green headland jutting into the sea resembling a T-Rex head, surrounded by turquoise waters. For those fit enough to descend the steep stairway, the white sand beach below offers a pristine lagoon atmosphere."
+    },
+    "history": {
+      "id": "Nama 'Kelingking' berasal dari bentuk tebing yang menyerupai jari kelingking. Kawasan ini dahulu merupakan wilayah terpencil yang hanya dikenal nelayan setempat, sebelum viral secara global pada pertengahan 2010-an dan menjadi ikon pariwisata Nusa Penida.",
+      "en": "The name 'Kelingking' comes from the cliff's shape resembling a little finger (kelingking in Indonesian). The area was once a remote spot known only to local fishermen before going globally viral in the mid-2010s and becoming the icon of Nusa Penida tourism."
+    },
+    "tags": ["sunset", "cliff", "lagoon", "snorkeling", "viewpoint"],
+    "facilities": ["parkir", "toilet", "warung", "spot-foto", "keamanan"],
+    "ticketPrices": [
+      { "label": { "id": "Domestik", "en": "Domestic" }, "price": 10000 },
+      { "label": { "id": "Mancanegara", "en": "International" }, "price": 25000 }
+    ],
+    "openingHours": { "default": { "open": "07:00", "close": "18:00" } },
+    "contact": { "phone": "+623665581321" },
+    "website": null,
+    "socialMedia": { "instagram": "https://instagram.com/nusapenida.tourism" },
+    "operationalStatus": "open",
+    "estimatedVisitorsPerYear": 350000,
+    "isFeatured": true,
+    "isHiddenGem": false
+  },
+  {
+    "name": { "id": "Pura Tanah Lot", "en": "Tanah Lot Temple" },
+    "slug": "tanah-lot-tabanan",
+    "category": "wisata-religi",
+    "province": "bali",
+    "regency": "Kabupaten Tabanan",
+    "district": "Kediri",
+    "address": "Desa Beraban, Kec. Kediri, Kab. Tabanan, Bali",
+    "postalCode": "82121",
+    "lat": -8.6212,
+    "lng": 115.0868,
+    "shortDescription": {
+      "id": "Pura laut di atas batu karang lepas pantai, ikon matahari terbenam Bali.",
+      "en": "A sea temple perched on an offshore rock, Bali's sunset icon."
+    },
+    "description": {
+      "id": "Pura Tanah Lot berdiri di atas batu karang besar di lepas pantai yang terpisah dari daratan saat air pasang. Sebagai salah satu pura laut (pura segara) terpenting di Bali, Tanah Lot menjadi lokasi favorit menikmati matahari terbenam dengan siluet pura yang dramatis. Kawasan ini juga dilengkapi pasar seni, taman, dan panggung budaya.",
+      "en": "Tanah Lot Temple stands on a large offshore rock that becomes separated from the mainland at high tide. As one of Bali's most important sea temples (pura segara), Tanah Lot is a favorite spot to enjoy the sunset with the temple's dramatic silhouette. The area also features an art market, gardens, and a cultural stage."
+    },
+    "history": {
+      "id": "Pura ini diyakini didirikan pada abad ke-16 atas petunjuk Dang Hyang Nirartha, seorang pendeta pengembara dari Jawa, sebagai tempat pemujaan dewa laut. Ular laut yang mendiami celah karang di sekitarnya dipercaya sebagai penjaga pura.",
+      "en": "The temple is believed to have been founded in the 16th century under the guidance of Dang Hyang Nirartha, a wandering priest from Java, as a place to worship the sea gods. Sea snakes inhabiting the surrounding rock crevices are believed to guard the temple."
+    },
+    "tags": ["sunset", "sea temple", "cultural", "photography"],
+    "facilities": ["parkir", "toilet", "warung", "restoran", "toko-suvenir", "spot-foto", "pusat-informasi", "mushola"],
+    "ticketPrices": [
+      { "label": { "id": "Domestik", "en": "Domestic" }, "price": 30000 },
+      { "label": { "id": "Mancanegara", "en": "International" }, "price": 75000 }
+    ],
+    "openingHours": { "default": { "open": "06:00", "close": "19:00" } },
+    "contact": { "phone": "+62361880361", "email": "info@tanahlot.id" },
+    "website": "https://tanahlot.id",
+    "socialMedia": { "instagram": "https://instagram.com/tanahlot.official" },
+    "operationalStatus": "open",
+    "estimatedVisitorsPerYear": 2500000,
+    "isFeatured": true,
+    "isHiddenGem": false
+  },
+  {
+    "name": { "id": "Terasering Tegallalang", "en": "Tegallalang Rice Terrace" },
+    "slug": "tegallalang-rice-terrace-gianyar",
+    "category": "agrowisata",
+    "province": "bali",
+    "regency": "Kabupaten Gianyar",
+    "district": "Tegallalang",
+    "address": "Jalan Raya Tegallalang, Kec. Tegallalang, Kab. Gianyar, Bali",
+    "postalCode": "80561",
+    "lat": -8.4312,
+    "lng": 115.2779,
+    "shortDescription": {
+      "id": "Terasering sawah hijau berundak dengan sistem irigasi subak warisan UNESCO.",
+      "en": "Lush stepped rice terraces irrigated by the UNESCO-listed subak system."
+    },
+    "description": {
+      "id": "Terasering Tegallalang menyuguhkan lanskap sawah berundak yang menghijau di lembah sempit utara Ubud. Pengunjung dapat berjalan menyusuri pematang, mencoba ayunan panorama, atau bersantai di kafe tepi lembah. Kawasan ini merupakan contoh hidup sistem irigasi tradisional subak yang diakui UNESCO.",
+      "en": "Tegallalang Rice Terrace presents a landscape of verdant stepped paddies in a narrow valley north of Ubud. Visitors can stroll along the embankments, try the panoramic swings, or relax at valley-edge cafes. The area is a living example of the UNESCO-recognized traditional subak irrigation system."
+    },
+    "history": {
+      "id": "Sistem subak yang mengairi Tegallalang diwariskan turun-temurun sejak abad ke-9. Subak bukan sekadar irigasi, melainkan cerminan filosofi Tri Hita Karana — keharmonisan manusia dengan Tuhan, sesama, dan alam.",
+      "en": "The subak system irrigating Tegallalang has been passed down since the 9th century. Subak is more than irrigation — it reflects the Tri Hita Karana philosophy of harmony between humans, God, and nature."
+    },
+    "tags": ["rice terrace", "subak", "swing", "ubud", "photography"],
+    "facilities": ["parkir", "toilet", "warung", "restoran", "spot-foto", "toko-suvenir"],
+    "ticketPrices": [
+      { "label": { "id": "Umum", "en": "General" }, "price": 25000, "note": { "id": "Belum termasuk donasi petani di beberapa titik", "en": "Excludes farmer donations at certain points" } }
+    ],
+    "openingHours": { "default": { "open": "07:00", "close": "18:00" } },
+    "contact": { "phone": "+62361901882" },
+    "website": null,
+    "socialMedia": { "instagram": "https://instagram.com/tegallalangriceterrace" },
+    "operationalStatus": "open",
+    "estimatedVisitorsPerYear": 400000,
+    "isFeatured": false,
+    "isHiddenGem": false
+  }
+]

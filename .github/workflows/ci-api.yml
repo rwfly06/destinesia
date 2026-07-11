@@ -1,0 +1,29 @@
+name: CI — API
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/api/**', 'package.json', 'package-lock.json', '.github/workflows/ci-api.yml']
+  pull_request:
+    paths: ['apps/api/**', 'package.json', 'package-lock.json', '.github/workflows/ci-api.yml']
+
+jobs:
+  api:
+    name: Lint & Test API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --workspace apps/api
+
+      - name: Test
+        run: npm test --workspace apps/api

@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: Destinesia API
+  version: 0.1.0
+  description: |
+    REST API untuk **Destinesia** — portal informasi wisata Indonesia (bilingual ID/EN).
+
+    _Discover Every Destination Across Indonesia._
+
+    Portal ini murni media informasi & eksplorasi: tanpa transaksi, tanpa booking,
+    tanpa pembayaran, tanpa iklan. Spesifikasi ini bertambah per milestone
+    (lihat `docs/04-perencanaan-api.md`).
+  contact:
+    name: Destinesia
+    email: hello@destinesia.id
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:5000
+    description: Development
+
+tags:
+  - name: System
+    description: Healthcheck & metadata API
+  - name: Auth
+    description: Autentikasi admin (M1)
+  - name: Provinces
+    description: Master provinsi (M1)
+  - name: Categories
+    description: Master kategori wisata (M1)
+  - name: Facilities
+    description: Master fasilitas (M1)
+  - name: Places
+    description: Destinasi wisata (M2)
+  - name: Map
+    description: Marker GeoJSON peta interaktif (M2)
+  - name: Galleries
+    description: Galeri foto destinasi — MinIO (M2)
+  - name: Reviews
+    description: Ulasan (seeded) per destinasi (M3)
+  - name: Travel Tips
+    description: Artikel tips perjalanan (M2)
+  - name: FAQs
+    description: Pertanyaan umum (M1)
+  - name: Pages
+    description: Halaman statis bilingual (M2)
+  - name: Contact
+    description: Pesan pengunjung (M2)
+  - name: Statistics
+    description: Statistik data untuk dashboard admin (M5)
+  - name: Settings
+    description: Konfigurasi aplikasi (M1)
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Healthcheck API
+      operationId: getHealth
+      responses:
+        '200':
+          description: Status layanan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  service: { type: string, example: destinesia-api }
+                  version: { type: string, example: 0.1.0 }
+                  db: { type: string, example: connected }
+                  uptime: { type: integer, example: 3600 }
+
+  /api/v1/:
+    get:
+      tags: [System]
+      summary: Metadata API v1 & status modul
+      operationId: getApiMeta
+      responses:
+        '200':
+          description: Informasi API
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+
+components:
+  schemas:
+    SuccessEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data: { type: object }
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              issue: { type: string }
+    I18nString:
+      type: object
+      description: Konten bilingual — seluruh teks konten memakai bentuk ini.
+      required: [id, en]
+      properties:
+        id: { type: string, example: 'Pantai Kelingking' }
+        en: { type: string, example: 'Kelingking Beach' }
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

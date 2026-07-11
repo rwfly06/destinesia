@@ -1,0 +1,58 @@
+[
+  {
+    "key": "faq-what-is-destinesia",
+    "group": "general",
+    "order": 1,
+    "question": { "id": "Apa itu Destinesia?", "en": "What is Destinesia?" },
+    "answer": { "id": "Destinesia adalah portal informasi wisata Indonesia yang menampilkan destinasi dari seluruh 38 provinsi — lengkap dengan foto, peta, harga tiket, jam operasional, dan fasilitas. Destinesia murni media informasi: bukan marketplace, bukan platform booking.", "en": "Destinesia is an Indonesian travel information portal featuring destinations from all 38 provinces — complete with photos, maps, ticket prices, opening hours, and facilities. Destinesia is purely an information medium: not a marketplace, not a booking platform." }
+  },
+  {
+    "key": "faq-is-it-free",
+    "group": "general",
+    "order": 2,
+    "question": { "id": "Apakah Destinesia gratis?", "en": "Is Destinesia free to use?" },
+    "answer": { "id": "Ya, seluruh konten Destinesia dapat diakses gratis tanpa perlu membuat akun.", "en": "Yes, all Destinesia content is freely accessible without creating an account." }
+  },
+  {
+    "key": "faq-can-i-book",
+    "group": "website",
+    "order": 3,
+    "question": { "id": "Bisakah saya memesan tiket atau hotel melalui Destinesia?", "en": "Can I book tickets or hotels through Destinesia?" },
+    "answer": { "id": "Tidak. Destinesia tidak menyediakan transaksi, pembayaran, maupun pemesanan dalam bentuk apa pun. Informasi harga tiket ditampilkan sebagai referensi resmi di lokasi.", "en": "No. Destinesia does not provide transactions, payments, or bookings of any kind. Ticket prices are shown as a reference for official on-site rates." }
+  },
+  {
+    "key": "faq-data-source",
+    "group": "destinations",
+    "order": 4,
+    "question": { "id": "Dari mana data destinasi berasal?", "en": "Where does the destination data come from?" },
+    "answer": { "id": "Data dikurasi oleh tim admin dari sumber resmi pengelola destinasi, dinas pariwisata daerah, dan verifikasi lapangan. Bila menemukan data usang, silakan laporkan lewat halaman Contact.", "en": "Data is curated by our admin team from official destination sources, regional tourism offices, and field verification. If you find outdated information, please report it via the Contact page." }
+  },
+  {
+    "key": "faq-change-language",
+    "group": "website",
+    "order": 5,
+    "question": { "id": "Bagaimana cara mengganti bahasa?", "en": "How do I change the language?" },
+    "answer": { "id": "Gunakan tombol pengalih bahasa (ID/EN) di bagian atas halaman. Bahasa berganti seketika tanpa memuat ulang halaman.", "en": "Use the language switcher (ID/EN) at the top of the page. The language changes instantly without reloading the page." }
+  },
+  {
+    "key": "faq-suggest-destination",
+    "group": "destinations",
+    "order": 6,
+    "question": { "id": "Bagaimana mengusulkan destinasi baru atau koreksi data?", "en": "How can I suggest a new destination or a data correction?" },
+    "answer": { "id": "Kirimkan usulan atau koreksi melalui halaman Contact beserta detail destinasi. Tim kami akan meninjau dan menindaklanjutinya.", "en": "Send your suggestion or correction via the Contact page along with destination details. Our team will review and follow up." }
+  },
+  {
+    "key": "faq-need-account",
+    "group": "website",
+    "order": 7,
+    "question": { "id": "Apakah saya perlu membuat akun?", "en": "Do I need to create an account?" },
+    "answer": { "id": "Tidak. Seluruh fitur publik dapat digunakan tanpa akun, termasuk menyimpan destinasi ke My List di perangkat Anda.", "en": "No. All public features work without an account, including saving destinations to My List on your device." }
+  },
+  {
+    "key": "faq-open-maps",
+    "group": "destinations",
+    "order": 8,
+    "question": { "id": "Bagaimana membuka lokasi destinasi di Google Maps?", "en": "How do I open a destination's location in Google Maps?" },
+    "answer": { "id": "Setiap halaman destinasi memiliki tombol 'Buka di Google Maps' serta peta interaktif dengan koordinat presisi untuk navigasi.", "en": "Every destination page has an 'Open in Google Maps' button and an interactive map with precise coordinates for navigation." }
+  }
+]

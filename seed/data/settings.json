@@ -1,0 +1,12 @@
+[
+  { "key": "site.name", "value": "Destinesia", "group": "general", "isPublic": true },
+  { "key": "site.tagline", "value": { "id": "Jelajahi Setiap Destinasi di Seluruh Indonesia.", "en": "Discover Every Destination Across Indonesia." }, "group": "general", "isPublic": true },
+  { "key": "seo.defaultTitle", "value": { "id": "Destinesia — Portal Informasi Wisata Indonesia", "en": "Destinesia — Indonesia Travel Information Portal" }, "group": "seo", "isPublic": true },
+  { "key": "seo.defaultDescription", "value": { "id": "Portal informasi wisata Indonesia: 380+ destinasi di 38 provinsi lengkap dengan foto, peta, harga tiket, dan jam operasional. Bilingual ID/EN.", "en": "Indonesia travel information portal: 380+ destinations across 38 provinces with photos, maps, ticket prices, and opening hours. Bilingual ID/EN." }, "group": "seo", "isPublic": true },
+  { "key": "contact.email", "value": "hello@destinesia.id", "group": "contact", "isPublic": true },
+  { "key": "social.instagram", "value": "https://instagram.com/destinesia.id", "group": "social", "isPublic": true },
+  { "key": "social.youtube", "value": "https://youtube.com/@destinesia", "group": "social", "isPublic": true },
+  { "key": "media.baseUrl", "value": "http://localhost:9000/destinesia", "group": "media", "isPublic": true },
+  { "key": "feature.geolocationRoute", "value": true, "group": "feature", "isPublic": true },
+  { "key": "feature.reviewsPublic", "value": false, "group": "feature", "isPublic": false }
+]

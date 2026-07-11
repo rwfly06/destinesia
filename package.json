@@ -1,0 +1,32 @@
+{
+  "name": "destinesia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Destinesia — Discover Every Destination Across Indonesia. Portal informasi wisata Indonesia (bilingual ID/EN).",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "seed"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "seed": "npm run seed --workspace seed",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.29.0",
+    "eslint": "^9.29.0",
+    "globals": "^16.2.0",
+    "prettier": "^3.5.3"
+  },
+  "overrides": {
+    "postcss": "^8.5.10"
+  }
+}

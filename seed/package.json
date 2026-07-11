@@ -1,0 +1,15 @@
+{
+  "name": "@destinesia/seed",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Destinesia database seeder — idempotent (aman dijalankan berulang)",
+  "scripts": {
+    "seed": "node src/index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.4.5",
+    "mongodb": "^6.17.0"
+  }
+}

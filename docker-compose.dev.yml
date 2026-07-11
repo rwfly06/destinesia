@@ -1,0 +1,13 @@
+# Override untuk development:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongo minio minio-init
+# lalu jalankan API & Web secara natif (hot reload):
+#   npm run dev:api   dan   npm run dev:web
+services:
+  mongo:
+    ports:
+      - '27017:27017' # expose ke host untuk npm run dev:api & seeder
+
+  minio:
+    ports:
+      - '9000:9000'
+      - '9001:9001' # MinIO Console (web UI) — hanya untuk development

@@ -1,0 +1,20 @@
+[
+  { "name": { "id": "Area Parkir", "en": "Parking Area" }, "slug": "parkir", "icon": "car" },
+  { "name": { "id": "Toilet", "en": "Restroom" }, "slug": "toilet", "icon": "door" },
+  { "name": { "id": "Mushola", "en": "Prayer Room" }, "slug": "mushola", "icon": "moon" },
+  { "name": { "id": "Warung Makan", "en": "Food Stall" }, "slug": "warung", "icon": "soup" },
+  { "name": { "id": "Restoran", "en": "Restaurant" }, "slug": "restoran", "icon": "utensils" },
+  { "name": { "id": "Wi-Fi", "en": "Wi-Fi" }, "slug": "wifi", "icon": "wifi" },
+  { "name": { "id": "Pemandu Wisata", "en": "Tour Guide" }, "slug": "pemandu", "icon": "user" },
+  { "name": { "id": "Penginapan", "en": "Lodging" }, "slug": "penginapan", "icon": "bed" },
+  { "name": { "id": "Spot Foto", "en": "Photo Spot" }, "slug": "spot-foto", "icon": "camera" },
+  { "name": { "id": "Gazebo / Shelter", "en": "Gazebo / Shelter" }, "slug": "gazebo", "icon": "tent" },
+  { "name": { "id": "Pusat Informasi", "en": "Information Center" }, "slug": "pusat-informasi", "icon": "info" },
+  { "name": { "id": "Toko Suvenir", "en": "Souvenir Shop" }, "slug": "toko-suvenir", "icon": "shopping-bag" },
+  { "name": { "id": "Area Camping", "en": "Camping Ground" }, "slug": "area-camping", "icon": "tent-tree" },
+  { "name": { "id": "Penyewaan Alat", "en": "Equipment Rental" }, "slug": "penyewaan-alat", "icon": "life-buoy" },
+  { "name": { "id": "Dermaga", "en": "Pier" }, "slug": "dermaga", "icon": "anchor" },
+  { "name": { "id": "Akses Kursi Roda", "en": "Wheelchair Access" }, "slug": "akses-kursi-roda", "icon": "accessibility" },
+  { "name": { "id": "Pos P3K", "en": "First Aid Post" }, "slug": "p3k", "icon": "heart-pulse" },
+  { "name": { "id": "Pos Keamanan", "en": "Security Post" }, "slug": "keamanan", "icon": "shield" }
+]

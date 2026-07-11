@@ -1,0 +1,32 @@
+{
+  "name": "Destinesia",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [3000, 5000, 9000, 9001, 27017],
+  "portsAttributes": {
+    "3000": { "label": "Web (Next.js)" },
+    "5000": { "label": "API (Express)" },
+    "9000": { "label": "MinIO S3" },
+    "9001": { "label": "MinIO Console" },
+    "27017": { "label": "MongoDB" }
+  },
+  "postCreateCommand": "cp -n .env.example .env || true; npm install",
+  "postStartCommand": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongo minio minio-init",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "mongodb.mongodb-vscode",
+        "ms-azuretools.vscode-docker",
+        "GitHub.copilot"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+      }
+    }
+  }
+}

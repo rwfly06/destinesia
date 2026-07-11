@@ -1,0 +1,78 @@
+[
+  {
+    "name": { "id": "Pantai Parangtritis", "en": "Parangtritis Beach" },
+    "slug": "parangtritis-beach-bantul",
+    "category": "pantai",
+    "province": "daerah-istimewa-yogyakarta",
+    "regency": "Kabupaten Bantul",
+    "district": "Kretek",
+    "address": "Parangtritis, Kec. Kretek, Kab. Bantul, Daerah Istimewa Yogyakarta",
+    "postalCode": "55772",
+    "lat": -8.0257,
+    "lng": 110.317,
+    "shortDescription": {
+      "id": "Pantai legendaris selatan Yogyakarta dengan gumuk pasir dan legenda Ratu Kidul.",
+      "en": "Yogyakarta's legendary southern beach with sand dunes and the Queen of the South legend."
+    },
+    "description": {
+      "id": "Pantai Parangtritis adalah pantai paling terkenal di Yogyakarta, membentang luas dengan pasir vulkanik kehitaman dan ombak Samudra Hindia yang kuat. Di sekitarnya terdapat gumuk pasir barchan yang langka di Asia Tenggara, kereta kuda tepi pantai, ATV, dan bukit paralayang di Parangndog. Matahari terbenam di sini termasuk yang terindah di Jawa.",
+      "en": "Parangtritis is Yogyakarta's most famous beach, stretching wide with dark volcanic sand and the powerful waves of the Indian Ocean. Nearby lie rare barchan sand dunes — unique in Southeast Asia — beachside horse carts, ATV rides, and the Parangndog paragliding hill. Its sunsets are among the finest in Java."
+    },
+    "history": {
+      "id": "Nama Parangtritis berasal dari kata 'parang' (batu karang) dan 'tumaritis' (tetesan air), merujuk pada air yang menetes dari celah karang. Pantai ini lekat dengan legenda Kanjeng Ratu Kidul dan menjadi bagian dari garis imajiner Gunung Merapi–Keraton–Laut Selatan dalam kosmologi Jawa.",
+      "en": "The name Parangtritis derives from 'parang' (rock) and 'tumaritis' (dripping water), referring to water dripping from rock crevices. The beach is tied to the legend of Kanjeng Ratu Kidul and forms part of the imaginary axis of Mount Merapi–the Royal Palace–the Southern Sea in Javanese cosmology."
+    },
+    "tags": ["sunset", "sand dunes", "legend", "paragliding", "atv"],
+    "facilities": ["parkir", "toilet", "warung", "mushola", "penginapan", "keamanan", "p3k"],
+    "ticketPrices": [
+      { "label": { "id": "Umum", "en": "General" }, "price": 10000 }
+    ],
+    "openingHours": { "default": { "open": "00:00", "close": "23:59" } },
+    "contact": { "phone": "+62274367133" },
+    "website": "https://visitingjogja.jogjaprov.go.id",
+    "socialMedia": { "instagram": "https://instagram.com/visitingjogja" },
+    "operationalStatus": "open",
+    "estimatedVisitorsPerYear": 2000000,
+    "isFeatured": true,
+    "isHiddenGem": false
+  },
+  {
+    "name": { "id": "Taman Sari", "en": "Taman Sari Water Castle" },
+    "slug": "taman-sari-yogyakarta",
+    "category": "wisata-sejarah",
+    "province": "daerah-istimewa-yogyakarta",
+    "regency": "Kota Yogyakarta",
+    "district": "Kraton",
+    "address": "Jl. Tamanan, Patehan, Kec. Kraton, Kota Yogyakarta, Daerah Istimewa Yogyakarta",
+    "postalCode": "55133",
+    "lat": -7.81,
+    "lng": 110.3594,
+    "shortDescription": {
+      "id": "Bekas taman kerajaan Keraton Yogyakarta dengan kolam pemandian dan lorong bawah tanah.",
+      "en": "The former royal garden of the Yogyakarta Palace with bathing pools and underground passages."
+    },
+    "description": {
+      "id": "Taman Sari adalah situs bekas taman kerajaan Kesultanan Yogyakarta yang dibangun pada abad ke-18. Kompleks ini memadukan kolam pemandian Umbul Pasiraman, lorong bawah tanah, dan masjid bawah tanah Sumur Gumuling dengan akustik yang unik. Arsitekturnya memadukan gaya Jawa dan Portugis, menjadikannya spot fotografi heritage paling populer di Yogyakarta.",
+      "en": "Taman Sari is the site of the former royal garden of the Yogyakarta Sultanate, built in the 18th century. The complex combines the Umbul Pasiraman bathing pools, underground passages, and the subterranean Sumur Gumuling mosque with its unique acoustics. Its architecture blends Javanese and Portuguese styles, making it Yogyakarta's most popular heritage photography spot."
+    },
+    "history": {
+      "id": "Dibangun pada masa Sultan Hamengku Buwono I sekitar tahun 1758 sebagai taman peristirahatan, benteng pertahanan, sekaligus tempat meditasi. Sebagian besar kompleks rusak akibat gempa dan peperangan pada abad ke-19, menyisakan bagian inti yang kini dipugar.",
+      "en": "Built during the reign of Sultan Hamengku Buwono I around 1758 as a rest garden, defensive retreat, and meditation site. Much of the complex was damaged by earthquakes and conflicts in the 19th century, leaving the restored core visited today."
+    },
+    "tags": ["heritage", "keraton", "architecture", "photography"],
+    "facilities": ["parkir", "toilet", "pemandu", "toko-suvenir", "spot-foto"],
+    "ticketPrices": [
+      { "label": { "id": "Domestik", "en": "Domestic" }, "price": 15000 },
+      { "label": { "id": "Mancanegara", "en": "International" }, "price": 25000 },
+      { "label": { "id": "Izin Kamera", "en": "Camera Permit" }, "price": 3000 }
+    ],
+    "openingHours": { "default": { "open": "09:00", "close": "15:00" } },
+    "contact": { "phone": "+62274373721" },
+    "website": "https://kratonjogja.id",
+    "socialMedia": { "instagram": "https://instagram.com/kratonjogja" },
+    "operationalStatus": "open",
+    "estimatedVisitorsPerYear": 500000,
+    "isFeatured": false,
+    "isHiddenGem": false
+  }
+]
