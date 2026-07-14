@@ -1,9 +1,11 @@
 import { createApp } from './app.js';
 import { connectDB } from './config/db.js';
+import { ensureBucket } from './config/minio.js';
 import { env } from './config/env.js';
 
 const app = createApp();
 await connectDB();
+await ensureBucket();
 
 const server = app.listen(env.PORT, () => {
   console.log(`[api] Destinesia API berjalan di http://localhost:${env.PORT}`);

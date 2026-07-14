@@ -4,6 +4,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MongoClient } from 'mongodb';
 import bcrypt from 'bcryptjs';
+import { catalog } from '../data/destinations-catalog.js';
+import { buildPlaceEntry, enrichEntry, buildReviews, buildArticles, picsum } from './generators.js';
 
 /* ============================================================
  * Destinesia Seeder — idempotent (upsert berbasis slug/key/email)
@@ -47,6 +49,13 @@ async function ensureIndexes(db) {
       },
       { name: 'places_text_search', default_language: 'none' }
     ),
+    db.collection('articles').createIndex({ slug: 1 }, { unique: true }),
+    db.collection('articles').createIndex({ isPublished: 1, publishedAt: -1 }),
+    db.collection('articles').createIndex({ tags: 1 }),
+    db.collection('reviews').createIndex({ key: 1 }, { unique: true, sparse: true }),
+    db.collection('reviews').createIndex({ placeId: 1, createdAt: -1 }),
+    db.collection('galleries').createIndex({ url: 1 }, { unique: true }),
+    db.collection('galleries').createIndex({ placeId: 1, order: 1 }),
   ]);
   console.log('[seed] Index dipastikan tersedia');
 }
@@ -74,9 +83,15 @@ async function seedProvinces(db) {
   const docs = loadJson('provinces.json').map((p) => ({
     ...p,
     centroid: { type: 'Point', coordinates: p.centroid },
-    image: null,
   }));
   const r = await upsertMany(db.collection('provinces'), docs, 'slug', { placeCount: 0 });
+  // Gambar default hanya diisi bila belum ada — tidak menimpa foto asli (seed:images)
+  for (const p of docs) {
+    await db.collection('provinces').updateOne(
+      { slug: p.slug, $or: [{ image: null }, { image: { $exists: false } }] },
+      { $set: { image: picsum(`prov-${p.slug}`, 1200, 800) } }
+    );
+  }
   console.log(`[seed] provinces: +${r.inserted} baru, ${r.updated} diperbarui (total ${docs.length})`);
 }
 
@@ -161,14 +176,8 @@ function validateEntry(entry, file) {
 
 async function seedPlaces(db, adminId) {
   const placesDir = path.join(DATA_DIR, 'places');
-  if (!existsSync(placesDir)) {
-    console.warn('[seed] Direktori data/places tidak ditemukan — dilewati');
-    return;
-  }
-
-  const provinceMap = new Map(
-    (await db.collection('provinces').find().toArray()).map((p) => [p.slug, p._id])
-  );
+  const provinceDocs = await db.collection('provinces').find().toArray();
+  const provinceMap = new Map(provinceDocs.map((p) => [p.slug, p._id]));
   const categoryMap = new Map(
     (await db.collection('categories').find().toArray()).map((c) => [c.slug, c._id])
   );
@@ -176,32 +185,49 @@ async function seedPlaces(db, adminId) {
     (await db.collection('facilities').find().toArray()).map((f) => [f.slug, f._id])
   );
 
-  const files = readdirSync(placesDir).filter((f) => f.endsWith('.json'));
+  // 1) Entri handcrafted dari data/places/*.json (diperkaya field baru bila kosong)
+  const groups = [];
+  if (existsSync(placesDir)) {
+    for (const file of readdirSync(placesDir).filter((f) => f.endsWith('.json'))) {
+      groups.push({ label: file, entries: loadJson('places', file).map(enrichEntry) });
+    }
+  }
+
+  // 2) Entri hasil generator dari katalog destinasi nyata 38 provinsi
+  const usedSlugs = new Set(groups.flatMap((g) => g.entries.map((e) => e.slug)));
+  const provMeta = new Map(
+    provinceDocs.map((p) => [p.slug, { slug: p.slug, nameId: p.name.id, nameEn: p.name.en }])
+  );
+  const generated = [];
+  for (const [provSlug, rows] of Object.entries(catalog)) {
+    const prov = provMeta.get(provSlug);
+    if (!prov) throw new Error(`[seed] Provinsi katalog '${provSlug}' tidak dikenal`);
+    for (const row of rows) generated.push(buildPlaceEntry(row, prov, usedSlugs));
+  }
+  groups.push({ label: `katalog-38-provinsi`, entries: generated });
+
+  const gallerySpecs = [];
+  const allEntries = [];
   let total = 0;
 
-  for (const file of files) {
-    const entries = loadJson('places', file);
-    for (const entry of entries) {
-      validateEntry(entry, file);
+  for (const group of groups) {
+    for (const entry of group.entries) {
+      validateEntry(entry, group.label);
 
       const provinceId = provinceMap.get(entry.province);
       const categoryId = categoryMap.get(entry.category);
-      if (!provinceId) throw new Error(`[seed] Provinsi '${entry.province}' tidak dikenal (${file} → ${entry.slug})`);
-      if (!categoryId) throw new Error(`[seed] Kategori '${entry.category}' tidak dikenal (${file} → ${entry.slug})`);
+      if (!provinceId) throw new Error(`[seed] Provinsi '${entry.province}' tidak dikenal (${group.label} → ${entry.slug})`);
+      if (!categoryId) throw new Error(`[seed] Kategori '${entry.category}' tidak dikenal (${group.label} → ${entry.slug})`);
 
       const facilityIds = (entry.facilities ?? []).map((slug) => {
         const id = facilityMap.get(slug);
-        if (!id) throw new Error(`[seed] Fasilitas '${slug}' tidak dikenal (${file} → ${entry.slug})`);
+        if (!id) throw new Error(`[seed] Fasilitas '${slug}' tidak dikenal (${group.label} → ${entry.slug})`);
         return id;
       });
 
       const doc = {
         name: entry.name,
         slug: entry.slug,
-        thumbnail: {
-          objectKey: `places/${entry.slug}/thumb.webp`, // key deterministik — file diunggah pada M3
-          alt: entry.name,
-        },
         shortDescription: entry.shortDescription,
         description: entry.description,
         history: entry.history ?? { id: '', en: '' },
@@ -223,6 +249,9 @@ async function seedPlaces(db, adminId) {
         website: entry.website ?? null,
         socialMedia: entry.socialMedia ?? {},
         facilityIds,
+        activities: entry.activities ?? [],
+        tips: entry.tips ?? [],
+        bestTimeToVisit: entry.bestTimeToVisit ?? { id: '', en: '' },
         tags: entry.tags ?? [],
         operationalStatus: entry.operationalStatus ?? 'open',
         status: 'published',
@@ -238,16 +267,158 @@ async function seedPlaces(db, adminId) {
         { slug: doc.slug },
         {
           $set: { ...doc, updatedAt: now() },
-          // Counter agregat hanya di-set saat insert agar hasil agregasi M3 tidak tertimpa
-          $setOnInsert: { createdAt: now(), ratingAvg: 0, reviewCount: 0, viewCount: 0 },
+          // Thumbnail & counter hanya saat insert — tidak menimpa foto asli / agregat
+          $setOnInsert: {
+            createdAt: now(),
+            thumbnail: {
+              url: entry.thumbnailUrl ?? picsum(entry.slug, 800, 600),
+              objectKey: null,
+              alt: entry.name,
+            },
+            ratingAvg: 0,
+            reviewCount: 0,
+            viewCount: 0,
+          },
         },
         { upsert: true }
       );
+
+      const saved = await db
+        .collection('tourist_places')
+        .findOne({ slug: doc.slug }, { projection: { _id: 1 } });
+      gallerySpecs.push({
+        placeId: saved._id,
+        slug: doc.slug,
+        name: entry.name,
+        urls: entry.galleryUrls ?? [],
+      });
+      allEntries.push(entry);
       total += 1;
     }
-    console.log(`[seed] places: ${file} → ${entries.length} destinasi`);
+    console.log(`[seed] places: ${group.label} → ${group.entries.length} destinasi`);
   }
-  console.log(`[seed] tourist_places: total ${total} destinasi diproses dari ${files.length} file provinsi`);
+  console.log(`[seed] tourist_places: total ${total} destinasi diproses`);
+  return { gallerySpecs, allEntries, provinceDocs };
+}
+
+/** Galeri: 5 foto per destinasi — hanya bila destinasi belum punya galeri sama sekali. */
+async function seedGalleries(db, gallerySpecs) {
+  let inserted = 0;
+  let skipped = 0;
+  for (const spec of gallerySpecs) {
+    const existing = await db.collection('galleries').countDocuments({ placeId: spec.placeId });
+    if (existing > 0) {
+      skipped += 1;
+      continue; // sudah ada (foto asli dari seed:images / upload admin) — jangan ganggu
+    }
+    for (const [i, url] of spec.urls.entries()) {
+      await db.collection('galleries').updateOne(
+        { url },
+        {
+          $set: {
+            placeId: spec.placeId,
+            url,
+            objectKey: null,
+            caption: {
+              id: `${spec.name.id} — foto ${i + 1}`,
+              en: `${spec.name.en} — photo ${i + 1}`,
+            },
+            order: i,
+            updatedAt: now(),
+          },
+          $setOnInsert: { createdAt: now() },
+        },
+        { upsert: true }
+      );
+      inserted += 1;
+    }
+  }
+  console.log(`[seed] galleries: ${inserted} foto placeholder diproses, ${skipped} destinasi dilewati (sudah punya galeri)`);
+}
+
+/** Review dummy deterministik + hitung ulang ratingAvg/reviewCount. */
+async function seedReviews(db, gallerySpecs) {
+  let inserted = 0;
+  for (const spec of gallerySpecs) {
+    for (const r of buildReviews(spec.slug)) {
+      const res = await db.collection('reviews').updateOne(
+        { key: r.key },
+        {
+          $set: {
+            placeId: spec.placeId,
+            username: r.username,
+            rating: r.rating,
+            comment: r.comment,
+            isApproved: true,
+            updatedAt: now(),
+          },
+          $setOnInsert: { createdAt: r.createdAt },
+        },
+        { upsert: true }
+      );
+      if (res.upsertedCount) inserted += 1;
+    }
+  }
+
+  const agg = await db
+    .collection('reviews')
+    .aggregate([
+      { $match: { isApproved: true } },
+      { $group: { _id: '$placeId', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
+    ])
+    .toArray();
+  for (const { _id, avg, count } of agg) {
+    await db
+      .collection('tourist_places')
+      .updateOne({ _id }, { $set: { ratingAvg: Math.round(avg * 10) / 10, reviewCount: count } });
+  }
+  console.log(`[seed] reviews: +${inserted} baru (rating dihitung untuk ${agg.length} destinasi)`);
+}
+
+/** Artikel wisata (100+) dari generator template. */
+async function seedArticles(db, allEntries, provinceDocs) {
+  const provinces = provinceDocs.map((p) => ({
+    slug: p.slug,
+    nameId: p.name.id,
+    nameEn: p.name.en,
+    descId: p.description?.id,
+  }));
+  const placesByProvince = new Map();
+  for (const e of allEntries) {
+    if (!placesByProvince.has(e.province)) placesByProvince.set(e.province, []);
+    placesByProvince.get(e.province).push(e);
+  }
+  const categories = loadJson('categories.json').map((c) => ({
+    slug: c.slug,
+    nameId: c.name.id,
+    nameEn: c.name.en,
+    descId: c.description?.id,
+  }));
+
+  const articles = buildArticles(provinces, placesByProvince, categories);
+  let inserted = 0;
+  let updated = 0;
+  for (const a of articles) {
+    const words = a.content.id.split(/\s+/).length;
+    const { thumbnail, ...rest } = a;
+    const res = await db.collection('articles').updateOne(
+      { slug: a.slug },
+      {
+        $set: {
+          ...rest,
+          isPublished: true,
+          readingTimeMinutes: Math.max(1, Math.round(words / 200)),
+          updatedAt: now(),
+        },
+        // Thumbnail hanya saat insert — tidak menimpa foto asli dari seed:images
+        $setOnInsert: { createdAt: now(), viewCount: 0, thumbnail },
+      },
+      { upsert: true }
+    );
+    if (res.upsertedCount) inserted += 1;
+    else updated += 1;
+  }
+  console.log(`[seed] articles: +${inserted} baru, ${updated} diperbarui (total ${articles.length})`);
 }
 
 /** Hitung ulang placeCount (denormalisasi) di provinces & categories. */
@@ -289,11 +460,14 @@ async function main() {
     const adminId = await seedAdmin(db);
     await seedSettings(db);
     await seedFaqs(db);
-    await seedPlaces(db, adminId);
+    const { gallerySpecs, allEntries, provinceDocs } = await seedPlaces(db, adminId);
+    await seedGalleries(db, gallerySpecs);
+    await seedReviews(db, gallerySpecs);
+    await seedArticles(db, allEntries, provinceDocs);
     await recomputeCounts(db);
 
     console.log('----------------------------------------------');
-    console.log('[seed] SELESAI ✔  (galeri/gambar & review dummy menyusul pada milestone M3)');
+    console.log('[seed] SELESAI ✔  Dataset lengkap: destinasi, galeri, review, artikel');
   } catch (err) {
     console.error('[seed] GAGAL:', err.message);
     process.exitCode = 1;

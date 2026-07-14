@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Destinesia database seeder — idempotent (aman dijalankan berulang)",
   "scripts": {
-    "seed": "node src/index.js"
+    "seed": "node src/index.js",
+    "seed:images": "node src/fetch-wiki-images.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

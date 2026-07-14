@@ -16,6 +16,12 @@ export function notFound(req, _res, next) {
 
 /** Error handler terpusat — envelope response seragam. */
 export function errorHandler(err, _req, res, _next) {
+  // Multer (upload) errors → status HTTP yang tepat
+  if (err.name === 'MulterError') {
+    const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+    return res.status(status).json({ success: false, message: `Upload gagal: ${err.message}` });
+  }
+
   const status = err.status ?? 500;
   const body = {
     success: false,

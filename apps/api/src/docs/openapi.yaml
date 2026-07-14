@@ -24,40 +24,31 @@ tags:
   - name: System
     description: Healthcheck & metadata API
   - name: Auth
-    description: Autentikasi admin (M1)
+    description: Autentikasi admin (JWT access + refresh)
+  - name: Destinations
+    description: Destinasi wisata — pencarian, filter, sort, pagination, CRUD
   - name: Provinces
-    description: Master provinsi (M1)
+    description: Master 38 provinsi Indonesia
   - name: Categories
-    description: Master kategori wisata (M1)
+    description: Master kategori wisata
   - name: Facilities
-    description: Master fasilitas (M1)
-  - name: Places
-    description: Destinasi wisata (M2)
-  - name: Map
-    description: Marker GeoJSON peta interaktif (M2)
-  - name: Galleries
-    description: Galeri foto destinasi — MinIO (M2)
+    description: Master fasilitas destinasi
+  - name: Articles
+    description: Artikel wisata
   - name: Reviews
-    description: Ulasan (seeded) per destinasi (M3)
-  - name: Travel Tips
-    description: Artikel tips perjalanan (M2)
-  - name: FAQs
-    description: Pertanyaan umum (M1)
-  - name: Pages
-    description: Halaman statis bilingual (M2)
-  - name: Contact
-    description: Pesan pengunjung (M2)
+    description: Ulasan publik per destinasi
+  - name: Galleries
+    description: Galeri foto destinasi (upload ke MinIO)
+  - name: Uploads
+    description: Upload gambar tunggal ke MinIO
   - name: Statistics
-    description: Statistik data untuk dashboard admin (M5)
-  - name: Settings
-    description: Konfigurasi aplikasi (M1)
+    description: Statistik landing page & dashboard admin
 
 paths:
   /health:
     get:
       tags: [System]
       summary: Healthcheck API
-      operationId: getHealth
       responses:
         '200':
           description: Status layanan
@@ -68,31 +59,479 @@ paths:
                 properties:
                   status: { type: string, example: ok }
                   service: { type: string, example: destinesia-api }
-                  version: { type: string, example: 0.1.0 }
                   db: { type: string, example: connected }
                   uptime: { type: integer, example: 3600 }
 
   /api/v1/:
     get:
       tags: [System]
-      summary: Metadata API v1 & status modul
-      operationId: getApiMeta
+      summary: Metadata API v1 & daftar endpoint
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+
+  # ---------------- Auth ----------------
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login admin — mengembalikan access & refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: admin@destinesia.id }
+                password: { type: string, example: 'Destinesia#2026' }
       responses:
         '200':
-          description: Informasi API
+          description: Login berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessEnvelope'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user: { $ref: '#/components/schemas/User' }
+                          accessToken: { type: string }
+                          refreshToken: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Tukar refresh token dengan access token baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Daftarkan admin baru (khusus super_admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, description: 'Min 8 karakter, huruf besar & angka' }
+                role: { type: string, enum: [admin], default: admin }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: Email sudah terdaftar }
+
+  /api/v1/auth/profile:
+    get:
+      tags: [Auth]
+      summary: Profil user yang sedang login
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ---------------- Destinations ----------------
+  /api/v1/destinations:
+    get:
+      tags: [Destinations]
+      summary: Daftar destinasi (search, filter, sort, pagination)
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Pencarian teks (nama/deskripsi/tag) }
+        - { name: province, in: query, schema: { type: string }, description: Slug/ID provinsi }
+        - { name: category, in: query, schema: { type: string }, description: Slug/ID kategori }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, oldest, rating, popular, name] } }
+        - { name: featured, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: hiddenGem, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: status, in: query, schema: { type: string, enum: [draft, published, archived, all] }, description: Hanya dihormati untuk admin }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/PaginatedList' }
+    post:
+      tags: [Destinations]
+      summary: Buat destinasi baru (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DestinationInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/destinations/{idOrSlug}:
+    get:
+      tags: [Destinations]
+      summary: Detail destinasi + galeri + destinasi serupa
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Destinations]
+      summary: Perbarui destinasi (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DestinationInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Destinations]
+      summary: Hapus destinasi + galeri + review (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------- Provinces ----------------
+  /api/v1/provinces:
+    get:
+      tags: [Provinces]
+      summary: Daftar 38 provinsi (dengan placeCount)
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    post:
+      tags: [Provinces]
+      summary: Buat provinsi (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+
+  /api/v1/provinces/{idOrSlug}:
+    get:
+      tags: [Provinces]
+      summary: Detail provinsi
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Provinces]
+      summary: Perbarui provinsi (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    delete:
+      tags: [Provinces]
+      summary: Hapus provinsi (admin, ditolak bila masih dipakai destinasi)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '409': { description: Masih dipakai destinasi }
+
+  # ---------------- Categories ----------------
+  /api/v1/categories:
+    get:
+      tags: [Categories]
+      summary: Daftar kategori wisata
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    post:
+      tags: [Categories]
+      summary: Buat kategori (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+
+  /api/v1/categories/{idOrSlug}:
+    get:
+      tags: [Categories]
+      summary: Detail kategori
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    put:
+      tags: [Categories]
+      summary: Perbarui kategori (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    delete:
+      tags: [Categories]
+      summary: Hapus kategori (admin, ditolak bila masih dipakai)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '409': { description: Masih dipakai destinasi }
+
+  # ---------------- Facilities ----------------
+  /api/v1/facilities:
+    get:
+      tags: [Facilities]
+      summary: Daftar fasilitas aktif
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+
+  # ---------------- Articles ----------------
+  /api/v1/articles:
+    get:
+      tags: [Articles]
+      summary: Daftar artikel (search, tag, sort, pagination)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: tag, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, oldest, popular] } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/PaginatedList' }
+    post:
+      tags: [Articles]
+      summary: Buat artikel (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ArticleInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+
+  /api/v1/articles/{idOrSlug}:
+    get:
+      tags: [Articles]
+      summary: Detail artikel + artikel terkait
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Articles]
+      summary: Perbarui artikel (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    delete:
+      tags: [Articles]
+      summary: Hapus artikel (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdOrSlug' }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+
+  # ---------------- Reviews ----------------
+  /api/v1/reviews:
+    get:
+      tags: [Reviews]
+      summary: Daftar review (filter per destinasi)
+      parameters:
+        - { name: destination, in: query, schema: { type: string }, description: Slug/ID destinasi }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, oldest, highest, lowest] } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/PaginatedList' }
+    post:
+      tags: [Reviews]
+      summary: Kirim review baru (publik, tanpa login)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [destination, username, rating, comment]
+              properties:
+                destination: { type: string, example: danau-toba }
+                username: { type: string, example: Andi Pratama }
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string, minLength: 5 }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/reviews/{id}:
+    delete:
+      tags: [Reviews]
+      summary: Hapus review (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+
+  # ---------------- Galleries ----------------
+  /api/v1/galleries:
+    get:
+      tags: [Galleries]
+      summary: Daftar foto galeri (filter per destinasi)
+      parameters:
+        - { name: destination, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    post:
+      tags: [Galleries]
+      summary: Upload banyak gambar galeri ke MinIO (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [destination, images]
+              properties:
+                destination: { type: string, description: Slug/ID destinasi }
+                images:
+                  type: array
+                  items: { type: string, format: binary }
+                  maxItems: 10
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+        '415': { description: Tipe file tidak didukung }
+
+  /api/v1/galleries/{id}:
+    delete:
+      tags: [Galleries]
+      summary: Hapus foto galeri (dokumen + object MinIO)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+
+  # ---------------- Uploads ----------------
+  /api/v1/uploads:
+    post:
+      tags: [Uploads]
+      summary: Upload satu gambar ke MinIO — untuk thumbnail/artikel (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: folder, in: query, schema: { type: string, enum: [places, articles, provinces, categories, misc], default: misc } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary }
+      responses:
+        '201':
+          description: URL publik gambar
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          url: { type: string }
+                          objectKey: { type: string }
+
+  # ---------------- Statistics ----------------
+  /api/v1/stats/overview:
+    get:
+      tags: [Statistics]
+      summary: Statistik publik untuk landing page
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+
+  /api/v1/stats/dashboard:
+    get:
+      tags: [Statistics]
+      summary: Statistik dashboard admin
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
 
 components:
+  parameters:
+    IdOrSlug:
+      name: idOrSlug
+      in: path
+      required: true
+      schema: { type: string }
+      description: MongoDB ObjectId atau slug
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 12 }
+
+  responses:
+    Success:
+      description: Berhasil
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SuccessEnvelope' }
+    PaginatedList:
+      description: Daftar berhalaman
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+    Unauthorized:
+      description: Tidak terautentikasi
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Forbidden:
+      description: Akses ditolak
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    NotFound:
+      description: Tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    ValidationError:
+      description: Validasi gagal
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+
   schemas:
     SuccessEnvelope:
       type: object
       properties:
         success: { type: boolean, example: true }
         message: { type: string }
-        data: { type: object }
+        data: {}
     ErrorEnvelope:
       type: object
       properties:
@@ -103,8 +542,15 @@ components:
           items:
             type: object
             properties:
-              field: { type: string }
-              issue: { type: string }
+              path: { type: string }
+              message: { type: string }
+    PaginationMeta:
+      type: object
+      properties:
+        page: { type: integer, example: 1 }
+        limit: { type: integer, example: 12 }
+        total: { type: integer, example: 232 }
+        totalPages: { type: integer, example: 20 }
     I18nString:
       type: object
       description: Konten bilingual — seluruh teks konten memakai bentuk ini.
@@ -112,6 +558,77 @@ components:
       properties:
         id: { type: string, example: 'Pantai Kelingking' }
         en: { type: string, example: 'Kelingking Beach' }
+    User:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [super_admin, admin] }
+    DestinationInput:
+      type: object
+      required: [name, category, province, regency, address, lat, lng, shortDescription, description]
+      properties:
+        name: { $ref: '#/components/schemas/I18nString' }
+        slug: { type: string, description: 'Opsional — dibuat otomatis dari nama' }
+        category: { type: string, description: Slug/ID kategori }
+        province: { type: string, description: Slug/ID provinsi }
+        regency: { type: string, example: Kabupaten Samosir }
+        district: { type: string, nullable: true }
+        address: { type: string }
+        lat: { type: number, example: -8.75 }
+        lng: { type: number, example: 115.47 }
+        shortDescription: { $ref: '#/components/schemas/I18nString' }
+        description: { $ref: '#/components/schemas/I18nString' }
+        history: { $ref: '#/components/schemas/I18nString' }
+        thumbnailUrl: { type: string, nullable: true }
+        ticketPrices:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { $ref: '#/components/schemas/I18nString' }
+              price: { type: number }
+        openingHours:
+          type: array
+          items:
+            type: object
+            properties:
+              day: { type: integer, minimum: 0, maximum: 6 }
+              open: { type: string, example: '08:00' }
+              close: { type: string, example: '17:00' }
+              isClosed: { type: boolean }
+        facilities:
+          type: array
+          items: { type: string }
+        activities:
+          type: array
+          items: { $ref: '#/components/schemas/I18nString' }
+        tips:
+          type: array
+          items: { $ref: '#/components/schemas/I18nString' }
+        bestTimeToVisit: { $ref: '#/components/schemas/I18nString' }
+        tags:
+          type: array
+          items: { type: string }
+        status: { type: string, enum: [draft, published, archived] }
+        isFeatured: { type: boolean }
+        isHiddenGem: { type: boolean }
+    ArticleInput:
+      type: object
+      required: [title, content]
+      properties:
+        title: { $ref: '#/components/schemas/I18nString' }
+        slug: { type: string }
+        excerpt: { $ref: '#/components/schemas/I18nString' }
+        content: { $ref: '#/components/schemas/I18nString' }
+        thumbnail: { type: string, nullable: true }
+        authorName: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        isPublished: { type: boolean }
+
   securitySchemes:
     bearerAuth:
       type: http

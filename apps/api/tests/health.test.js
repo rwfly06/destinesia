@@ -17,7 +17,8 @@ test('GET /api/v1 mengembalikan metadata API', async () => {
   const res = await request(createApp()).get('/api/v1');
   assert.equal(res.status, 200);
   assert.equal(res.body.success, true);
-  assert.ok(res.body.data.modules);
+  assert.ok(Array.isArray(res.body.data.endpoints));
+  assert.ok(res.body.data.endpoints.includes('/destinations'));
 });
 
 test('route tidak dikenal mengembalikan envelope 404', async () => {
